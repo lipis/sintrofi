@@ -79,7 +79,7 @@ export default {
   wine: {
     title: 'The wine is natural too',
     text: 'Natural, organic and biodynamic wines from small producers. If you can’t choose, ask Alexandros Barbounakis. The list is his.',
-    guest: 'Until January 15, {guest} is here too.',
+    guest: 'Until January 15, {guest} is right next door.',
   },
   visit: {
     title: 'Doxis 7, Ladadika',

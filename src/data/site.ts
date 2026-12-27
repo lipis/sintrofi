@@ -12,7 +12,7 @@ export const map =
 export const michelin =
   'https://guide.michelin.com/en/central-macedonia/thessaloniki_1773462/restaurant/sintrofi';
 
-/** The guest of the wine list. It leaves the page by itself after its last day. */
+/** Next door. It leaves the page by itself after its last day. */
 export const guest = {
   name: 'Habiba Wine',
   link: 'https://www.instagram.com/habiba.wine/',
