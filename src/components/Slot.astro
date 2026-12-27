@@ -1,0 +1,41 @@
+---
+import { layout, lengths, width, type Name } from '../data/figures';
+import { thick } from '../scripts/metal';
+
+interface Props {
+  /** What can be here. The page starts with the first one. */
+  figures: Name[];
+  /** In the units of the figures. */
+  height: number;
+  id?: string;
+}
+
+const { figures, height, id } = Astro.props;
+const round = (x: number) => +x.toFixed(2);
+const circle = (r: number) =>
+  `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+const ring = circle(1) + circle(1 - thick);
+const bars = lengths.map(
+  (l) => `M${-l / 2} ${-thick / 2}h${l}v${thick}h${-l}z`,
+);
+---
+
+<div class="slot" id={id} data-figure={figures[0]} style={`--h: ${height}`}>
+  <svg
+    viewBox={`${-width / 2} ${-height / 2} ${width} ${height}`}
+    aria-hidden="true"
+  >
+    {figures.map((name, i) => (
+      <g data-drawing={name} hidden={i > 0}>
+        {layout(name).spots.map(({ x, y, angle }, i) => (
+          <path
+            class={i === bars.length ? 'copper' : undefined}
+            d={bars[i] ?? ring}
+            transform={`translate(${round(x)} ${round(y)}) rotate(${round((angle * 180) / Math.PI)})`}
+          />
+        ))}
+      </g>
+    ))}
+  </svg>
+  <slot />
+</div>

@@ -1,0 +1,315 @@
+---
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import Slot from '../components/Slot.astro';
+import { layout, type Name } from '../data/figures';
+import * as site from '../data/site';
+import { languages } from '../text';
+
+export const getStaticPaths = () =>
+  Object.keys(languages).map((locale) => ({
+    params: { lang: locale === 'el' ? undefined : locale },
+    props: { locale },
+  }));
+
+const { locale } = Astro.props;
+const text = languages[locale];
+const flags = import.meta.glob<string>(
+  '/node_modules/flag-icons/flags/4x3/{gr,gb}.svg',
+  { eager: true, query: '?url', import: 'default' },
+);
+const live = site.domain && Astro.site!.hostname.endsWith(site.domain);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const share = new URL(`${base}${locale}.jpg`, Astro.site).href;
+const tel = `tel:${site.phone}`;
+const phone = locale === 'el' ? site.phoneText : `+30 ${site.phoneText}`;
+const [madeBefore, madeAfter] = text.made.split('{lipis}');
+const [pressBefore, pressAfter] = text.menu.press.split('{press}');
+const [fullBefore, fullAfter] = text.room.full.split('{phone}');
+const [guestBefore, guestAfter] = text.wine.guest.split('{guest}');
+/** What the button makes, one after the other. */
+const toys: Name[] = ['sign', 'octopus', 'olive', 'wine', 'four'];
+const tables: Name[] = ['one', 'two', 'three', 'four'];
+const { dx, dy } = layout('map');
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{text.title}</title>
+    <meta name="description" content={text.description} />
+    {!live && <meta name="robots" content="noindex" />}
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#6e645b" />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(locale)} />
+    {Object.keys(languages).map((other) => (
+      <link
+        rel="alternate"
+        hreflang={other}
+        href={getAbsoluteLocaleUrl(other)}
+      />
+    ))}
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={text.title} />
+    <meta property="og:description" content={text.description} />
+    <meta property="og:url" content={getAbsoluteLocaleUrl(locale)} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Before anything shows: no solid drawings if the metal is coming, and
+      // no daylight if it's night in Thessaloniki. The exact light comes later.
+      {
+        const { classList, dataset } = document.documentElement;
+        if (window.WebGL2RenderingContext) classList.add('metal');
+        const now = new Date();
+        const day = (now - Date.UTC(now.getUTCFullYear(), 0)) / 864e5;
+        const hour = now.getUTCHours() + now.getUTCMinutes() / 60;
+        const half = 6 + 1.6 * Math.sin((day - 80) / 58.1);
+        dataset.light = Math.abs(hour - 10.5) > half ? 'night' : 'sun';
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="metal" aria-hidden="true"></canvas>
+    <main>
+      <section class="hero">
+        <header>
+          <button id="light" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                class="day"
+                d="M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+              />
+              <path
+                class="night"
+                d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"
+              />
+            </svg>
+            <span>
+              <time id="time"></time> {text.here}
+            </span>
+            <span class="aside">. {text.light}</span>
+          </button>
+          <nav aria-label={text.languages}>
+            {Object.entries(languages).map(([other, { language, flag }]) => (
+              <a
+                href={getRelativeLocaleUrl(other)}
+                lang={other}
+                hreflang={other}
+                aria-label={language}
+                aria-current={other === locale ? 'page' : undefined}
+              >
+                <img
+                  src={flags[`/node_modules/flag-icons/flags/4x3/${flag}.svg`]}
+                  alt=""
+                  width="24"
+                  height="18"
+                />
+                {other.toUpperCase()}
+              </a>
+            ))}
+          </nav>
+        </header>
+        <h1 class="aside">{site.name}</h1>
+        <Slot id="sign" figures={toys} height={13.4} />
+        <div class="words">
+          <p class="lead">{text.lead}</p>
+          <div class="game">
+            <p>{text.game}</p>
+            <p class="play">
+              <button
+                id="play"
+                type="button"
+                data-names={JSON.stringify(
+                  toys.map((name) => [name, text.figures[name]]),
+                )}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12h20M12 2v20" />
+                </svg>
+                {text.play}
+              </button>
+              <output for="play">
+                {text.pieces} = <b id="made">{text.figures.sign}</b>
+              </output>
+            </p>
+          </div>
+          <div class="actions">
+            <a class="plate" href={site.booking}>
+              {text.book}
+            </a>
+            <a class="line" href={tel}>
+              {phone}
+            </a>
+            <a class="michelin" href={site.michelin}>
+              {text.michelin}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="left">
+        <Slot figures={['fish']} height={14} />
+        <div class="words">
+          <h2>{text.waste.title}</h2>
+          <p>{text.waste.text}</p>
+        </div>
+      </section>
+
+      <section class="right menu">
+        <Slot figures={['octopus']} height={11} />
+        <div class="words">
+          <h2>{text.menu.title}</h2>
+          <p>{text.menu.text}</p>
+        </div>
+        <div class="paper">
+          <h3>{text.menu.missed}</h3>
+          <ul>
+            {text.menu.dishes.map(([dish, when], i, { [i - 1]: last }) => (
+              <li>
+                <span>{when !== last?.[1] && when}</span> <s>{dish}</s>
+              </li>
+            ))}
+          </ul>
+          <p class="today">
+            <a href={tel}>{text.menu.today}</a>
+          </p>
+          <p class="press">
+            {pressBefore}
+            {site.press.map(([name, link], i) => (
+              <Fragment>
+                {i > 0 && ', '}
+                <a href={link}>{name}</a>
+              </Fragment>
+            ))}
+            {pressAfter}
+          </p>
+        </div>
+      </section>
+
+      <section class="left room">
+        <Slot id="table" figures={tables} height={14} />
+        <div class="words">
+          <h2>{text.room.title}</h2>
+          <p>{text.room.text}</p>
+          <div class="seats">
+            <button id="less" type="button" aria-label={text.room.less}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h16" />
+              </svg>
+            </button>
+            <button id="more" type="button" aria-label={text.room.more}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h16M12 4v16" />
+              </svg>
+            </button>
+            <div aria-live="polite">
+              {text.room.company.map((company, i) => (
+                <div data-people={i + 1} hidden={i > 0}>
+                  <h3>{company.name}</h3>
+                  <p>{company.text}</p>
+                  <p class="note">
+                    {i < 3 ? (
+                      text.room.you
+                    ) : (
+                      <Fragment>
+                        {fullBefore}
+                        <a href={tel}>{phone}</a>
+                        {fullAfter}
+                      </Fragment>
+                    )}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="right">
+        <Slot figures={['wine']} height={13} />
+        <div class="words">
+          <h2>{text.wine.title}</h2>
+          <p>{text.wine.text}</p>
+          <p data-until={site.guest.until}>
+            {guestBefore}
+            <a href={site.guest.link}>{site.guest.name}</a>
+            {guestAfter}
+          </p>
+        </div>
+      </section>
+
+      <section class="left visit">
+        <Slot figures={['map']} height={19}>
+          {site.streets.map(({ name, at: [x, y], turn, starts }) => (
+            <span
+              class:list={[name, { starts }]}
+              style={`--x: ${(x + dx).toFixed(2)}; --y: ${(y + dy).toFixed(2)}; --turn: ${turn ?? 0}deg`}
+            >
+              {text.visit.streets[name]}
+            </span>
+          ))}
+        </Slot>
+        <div class="words">
+          <h2>{text.visit.title}</h2>
+          <p>{text.visit.text}</p>
+          <dl>
+            {text.visit.hours.map(([days, time]) => (
+              <div>
+                <dt>{days}</dt>
+                <dd>{time}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul>
+            {text.visit.good.map((good) => (
+              <li>{good}</li>
+            ))}
+          </ul>
+          <div class="actions">
+            <a class="plate" href={site.booking}>
+              {text.book}
+            </a>
+            <a class="line" href={tel}>
+              {phone}
+            </a>
+            <a class="line" href={site.map}>
+              {text.visit.map}
+            </a>
+            <a class="line" href={site.instagram}>
+              Instagram
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="end">
+        <Slot figures={['sorted']} height={10} />
+        <div class="words">
+          <h2>{text.end.title}</h2>
+          <p>{text.end.text}</p>
+        </div>
+        <footer>
+          <p>{text.draft}</p>
+          <p>
+            {madeBefore}
+            <a href="https://lipis.dev">Lipis</a>
+            {madeAfter}
+          </p>
+        </footer>
+      </section>
+    </main>
+    <script>
+      import '../scripts/page';
+    </script>
+  </body>
+</html>

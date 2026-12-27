@@ -1,0 +1,508 @@
+:root {
+  /* The light, until the exact one comes from src/scripts/light.ts. */
+  --wall: rgb(110 100 91);
+  --sx: 0.6;
+  --sy: 0.7;
+  --soft: 0.15;
+  --paint: #f6f1e7;
+  --navy: #1b2547;
+  --paper: #cfae84;
+  --ink: #2a1d12;
+  --side: 1.25rem;
+  /* One unit of the figures. It's the same everywhere, like the pieces. */
+  --u: calc((100vw - 1.5rem) / 19);
+}
+[data-light='shade'] {
+  --soft: 0.9;
+}
+[data-light='night'] {
+  --wall: rgb(45 40 36);
+  --sx: -0.37;
+  --sy: 1.1;
+  --soft: 0.35;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--paint);
+  background: var(--wall);
+  font:
+    500 1.0625rem/1.55 'Manrope Variable',
+    system-ui,
+    sans-serif;
+}
+main {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--wall) url('../assets/wall.webp');
+  background-blend-mode: overlay;
+}
+#metal {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h2 {
+  font-size: clamp(2.6rem, 11vw, 4.6rem);
+  font-weight: 280;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--paint);
+  outline-offset: 4px;
+}
+.aside {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every section is a panel of concrete, with the holes of its molds. */
+section {
+  --hole: radial-gradient(
+    circle,
+    rgb(0 0 0 / 0.45) 3px,
+    rgb(255 255 255 / 0.12) 4px 5px,
+    transparent 6px
+  );
+  position: relative;
+  padding: 3.5rem 0 4.5rem;
+  border-top: 1px solid rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.07);
+  background:
+    var(--hole) 0.5rem 1rem,
+    var(--hole) calc(100% - 0.5rem) 1rem,
+    var(--hole) 0.5rem calc(100% - 1rem),
+    var(--hole) calc(100% - 0.5rem) calc(100% - 1rem);
+  background-size: 14px 14px;
+  background-repeat: no-repeat;
+}
+.words {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0 var(--side);
+}
+
+/* Where the pieces go. Without them, the drawings are solid. */
+.slot {
+  position: relative;
+  width: calc(19 * var(--u));
+  height: calc(var(--h) * var(--u));
+  margin: 0 auto;
+}
+.slot svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: calc(var(--h) * var(--u));
+  overflow: visible;
+  translate: 0 -50%;
+  fill: var(--paint);
+  fill-rule: evenodd;
+  filter: drop-shadow(
+    calc(var(--sx) * 0.5 * var(--u)) calc(var(--sy) * 0.5 * var(--u))
+      calc(var(--soft) * 0.5 * var(--u)) rgb(14 10 8 / 0.6)
+  );
+}
+.slot .copper {
+  fill: #e0915a;
+}
+.metal .slot svg {
+  filter: none;
+}
+.metal .slot path {
+  fill: none;
+  stroke: var(--paint);
+  stroke-width: 0.045;
+  opacity: 0.4;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--side);
+}
+header button,
+nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+header button svg {
+  width: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header time {
+  font-variant-numeric: tabular-nums;
+}
+[data-light='night'] .day,
+:root:not([data-light='night']) .night {
+  display: none;
+}
+nav {
+  display: flex;
+  gap: 1rem;
+}
+nav a {
+  text-decoration: none;
+}
+nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+nav img {
+  display: block;
+  width: 1.5rem;
+  height: auto;
+}
+
+.hero {
+  padding-top: 0.5rem;
+  border-top: 0;
+  box-shadow: none;
+}
+.lead {
+  font-size: clamp(1.5rem, 6.4vw, 2.6rem);
+  font-weight: 300;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+.play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.play button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.play svg {
+  width: 1.125rem;
+}
+.play svg,
+.seats svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.plate,
+.line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.125rem;
+  padding: 0 1.375rem;
+  border-radius: 2px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.plate {
+  color: var(--navy);
+  background: var(--paint);
+  box-shadow: calc(var(--sx) * 8px) calc(var(--sy) * 8px)
+    calc(var(--soft) * 10px) rgb(14 10 8 / 0.6);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+[data-light='night'] .plate {
+  box-shadow: 0 0 1.5rem 0.125rem rgb(255 178 98 / 0.5);
+}
+.plate:active {
+  translate: calc(var(--sx) * 4px) calc(var(--sy) * 4px);
+  box-shadow: calc(var(--sx) * 3px) calc(var(--sy) * 3px)
+    calc(var(--soft) * 4px) rgb(14 10 8 / 0.6);
+}
+.line {
+  box-shadow: inset 0 0 0 1.5px var(--paint);
+}
+
+/* The list is on the paper that they put on their tables. */
+.paper {
+  position: relative;
+  margin: 3rem var(--side) 0;
+  padding: 2.5rem 1.25rem 1.5rem;
+  color: var(--ink);
+  background: var(--paper) url('../assets/wall.webp');
+  background-blend-mode: soft-light;
+  box-shadow: calc(var(--sx) * 4px) calc(var(--sy) * 4px)
+    calc(var(--soft) * 8px + 2px) rgb(14 10 8 / 0.5);
+  rotate: -1deg;
+}
+.paper::before {
+  content: '';
+  position: absolute;
+  top: -0.875rem;
+  left: 50%;
+  width: 6.5rem;
+  height: 1.75rem;
+  background: rgb(240 230 208 / 0.72);
+  translate: -50% 0;
+  rotate: 2.5deg;
+}
+.paper h3 {
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.paper ul {
+  margin: 1.25rem 0;
+}
+.paper li {
+  display: grid;
+  grid-template-columns: 3.25em 1fr;
+  padding: 0.5rem 0;
+  border-top: 1px solid rgb(42 29 18 / 0.25);
+  line-height: 1.4;
+}
+.paper li span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.paper s {
+  text-decoration-thickness: 1.5px;
+}
+.today {
+  font-weight: 700;
+}
+.press {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 1rem 0.75rem;
+}
+.seats button {
+  display: grid;
+  place-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--paint);
+}
+.seats button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.seats svg {
+  width: 1.5rem;
+}
+.seats div {
+  grid-column: 1 / -1;
+}
+.seats h3 {
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.note {
+  margin-top: 0.75rem;
+}
+
+/* The names on the map. The pieces pass behind them. */
+.slot span {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% + var(--y) * var(--u));
+  left: calc(50% + var(--x) * var(--u));
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% -50%;
+  rotate: var(--turn);
+}
+[data-light='night'] .slot span {
+  text-shadow:
+    0 0 0.2em rgb(20 14 10 / 0.9),
+    0 0 0.6em rgb(20 14 10 / 0.9);
+}
+.slot .starts {
+  translate: 0 -50%;
+}
+.slot .illusions {
+  width: 6.5rem;
+  white-space: normal;
+}
+.slot .here {
+  font-size: 1.0625rem;
+}
+.visit li::before {
+  content: '+ ';
+  font-weight: 700;
+}
+.visit dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+.visit dt {
+  font-weight: 700;
+}
+
+.end {
+  padding-bottom: 1.5rem;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-top: 4rem;
+  padding: 0 var(--side);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --side: 2.5rem;
+    --u: 1.85rem;
+  }
+}
+@media (min-width: 900px) {
+  :root {
+    --side: 4vw;
+    --u: min(2.85vw, 3.2rem);
+  }
+  body {
+    font-size: 1.1875rem;
+  }
+  section {
+    padding: 6rem 0;
+  }
+  .left,
+  .right {
+    display: grid;
+    grid-template-columns: calc(19 * var(--u)) minmax(0, 29rem);
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: var(--side);
+  }
+  .right {
+    grid-template-columns: minmax(0, 29rem) calc(19 * var(--u));
+  }
+  .left .words,
+  .right .words {
+    gap: 1.75rem;
+    padding: 0;
+  }
+  .right .words {
+    grid-area: 1 / 1;
+  }
+  .slot span {
+    font-size: 0.875rem;
+  }
+
+  /* The words stay next to the list, which is longer. */
+  .menu .words {
+    position: sticky;
+    top: 7rem;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+  .paper {
+    grid-column: 2;
+    justify-self: center;
+    margin: 0;
+    padding: 2.75rem 2.5rem 2rem;
+    width: min(100%, 38rem);
+  }
+
+  .hero {
+    padding: 1rem 0 4rem;
+  }
+  .hero .slot {
+    height: clamp(10.4 * var(--u), 100vh - 21.5rem, 13 * var(--u));
+    margin: 0 var(--side);
+  }
+  .hero .words {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+    gap: 1.75rem 4rem;
+  }
+  .lead {
+    max-width: 20em;
+    text-wrap: balance;
+  }
+  .play {
+    margin-top: 0.75rem;
+  }
+}
