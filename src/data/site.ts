@@ -14,7 +14,7 @@ export const michelin =
 
 /** Next door. It leaves the page by itself after its last day. */
 export const guest = {
-  name: 'Habiba Wine',
+  name: 'Hotline',
   link: 'https://www.instagram.com/habiba.wine/',
   until: '2027-01-15',
 };
