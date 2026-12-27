@@ -161,6 +161,10 @@ section {
 }
 .metal .slot svg {
   filter: none;
+  transition: opacity 0.3s;
+}
+.metal .full svg {
+  opacity: 0;
 }
 .metal .slot path {
   fill: none;

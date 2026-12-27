@@ -65,16 +65,23 @@ function rest(): Piece[] {
   }));
 }
 
+/** They cover the drawing on the wall, so it goes away until they leave. */
+function land() {
+  slot.classList.toggle('full', name === nameOf(slot));
+}
+
 /** Puts the pieces in their places at once. */
 function put() {
   pieces = rest();
   moving = false;
   stale = true;
+  land();
   wake();
 }
 
 /** Lets them fly there. */
 function send(next: HTMLElement) {
+  slot.classList.remove('full');
   slot = next;
   name = nameOf(next);
   if (calm.matches) return put();
@@ -137,6 +144,7 @@ function frame(time: number) {
   if (moving) {
     fly(time);
     stale = true;
+    if (!moving) land();
   }
   look.x = mix(look.x, look.toX, 0.12);
   look.y = mix(look.y, look.toY, 0.12);
